@@ -884,11 +884,12 @@ body.calm .kira,body.calm .sky,body.calm .zap,body.calm .boom{display:none}
  <section class="panel">
   <h2>機種と数字</h2>
   <div class="field wide"><label for="j_kind">機種</label>
-   <select id="j_kind" class="jSel"><option value="myj5">マイジャグラーV</option><option value="imex">アイムジャグラーEX・ネオアイムジャグラーEX</option><option value="own">そのほか(確率表を自分で入れる)</option></select></div>
+   <select id="j_kind" class="jSel"><option value="myj5">マイジャグラーV</option><option value="imex">アイムジャグラーEX・ネオアイムジャグラーEX</option><option value="fun2">ファンキージャグラー2</option><option value="gogo3">ゴーゴージャグラー3</option><option value="hap3">ハッピージャグラーV3</option><option value="own">そのほか(確率表を自分で入れる)</option></select></div>
   <div class="fields">
    <div class="field wide"><label for="j_g">総ゲーム数</label><input id="j_g" type="text" inputmode="numeric" placeholder="例 4000"></div>
    <div class="field"><label for="j_b">ビッグ回数</label><input id="j_b" type="text" inputmode="numeric"></div>
    <div class="field"><label for="j_r">レギュラー回数</label><input id="j_r" type="text" inputmode="numeric"></div>
+   <div class="field wide"><label for="j_d">ぶどう回数(数えていれば)</label><input id="j_d" type="text" inputmode="numeric" placeholder="数えていなければ空のまま"></div>
   </div>
   <div id="j_own" hidden>
    <p class="note">機種の設定ごとの確率を「1/◯」の◯で入れてください。</p>
@@ -1474,8 +1475,11 @@ function showReport(i){
 /* ===== 設定判定(試作) =====
    確率表は攻略サイトの公表値(パチセブン・1geki・DMMぱちタウンで一致) */
 const JT={
- myj5:{name:"マイジャグラーV",big:[273.1,270.8,266.4,254.0,240.1,229.1],reg:[409.6,385.5,336.1,290.0,268.6,229.1]},
- imex:{name:"アイムジャグラーEX",big:[273.1,269.7,269.7,259.0,259.0,255.0],reg:[439.8,399.6,331.0,315.1,255.0,255.0]}
+ myj5:{name:"マイジャグラーV",big:[273.1,270.8,266.4,254.0,240.1,229.1],reg:[409.6,385.5,336.1,290.0,268.6,229.1],grape:[5.90,5.88,5.82,5.81,5.79,5.69],gsrc:"なな徹調べ"},
+ imex:{name:"アイムジャグラーEX",big:[273.1,269.7,269.7,259.0,259.0,255.0],reg:[439.8,399.6,331.0,315.1,255.0,255.0],grape:[6.06,6.04,6.04,6.04,6.02,5.80],gsrc:"1geki 実機アプリ実戦値"},
+ fun2:{name:"ファンキージャグラー2",big:[266.4,259.0,256.0,249.2,240.1,219.9],reg:[439.8,407.1,366.1,322.8,299.3,262.1],grape:[5.95,5.92,5.90,5.85,5.78,5.72],gsrc:"なな徹調べ"},
+ gogo3:{name:"ゴーゴージャグラー3",big:[259.0,258.0,257.0,254.0,247.3,234.9],reg:[354.2,332.7,306.2,268.6,247.3,234.9]},
+ hap3:{name:"ハッピージャグラーV3",big:[273.1,270.8,263.2,254.0,239.2,226.0],reg:[397.2,362.1,332.7,300.6,273.1,256.0]}
 };
 const JOKEY="pachinami-judge-own";
 (function(){const box=$("j_tbl"),own=lsGet(JOKEY,"{}");box.append(mk("span",null,"設定"),mk("span",null,"ビッグ 1/"),mk("span",null,"レギュラー 1/"));
@@ -1486,7 +1490,7 @@ function jPull(){
  if(!r){$("j_msg").textContent="スロットの記録がまだありません。数字を手で入れてください。";return false;}
  $("j_g").value=r.total||"";$("j_b").value=r.big||"";$("j_r").value=r.reg||"";
  const m=(r.model||"").replace(/\s/g,"");
- if(/マイジャグ/.test(m))$("j_kind").value="myj5";else if(/アイム/.test(m))$("j_kind").value="imex";
+ if(/マイジャグ/.test(m))$("j_kind").value="myj5";else if(/アイム/.test(m))$("j_kind").value="imex";else if(/ファンキー/.test(m))$("j_kind").value="fun2";else if(/ゴーゴー|ゴージャグ/.test(m))$("j_kind").value="gogo3";else if(/ハッピー/.test(m))$("j_kind").value="hap3";
  $("j_own").hidden=$("j_kind").value!=="own";
  $("j_msg").textContent="記録("+(r.model||"機種名なし")+")の数字を入れました。";return true;
 }
@@ -1507,11 +1511,14 @@ $("j_go").onclick=()=>{
  if(bb+rb>g){$("j_msg").textContent="ビッグとレギュラーの合計が総ゲーム数を超えています。";return;}
  const t=jTable();if(!t){$("j_msg").textContent="確率表の12か所を全部、1より大きい数で入れてください。";return;}
  /* 各設定でこの数字が出る見込み(1ゲームごとにビッグ・レギュラー・はずれの3通り)。設定の入り方は6つとも同じとして比べる */
- const ll=t.big.map((B,i)=>{const pb=1/B,pr=1/t.reg[i];return bb*Math.log(pb)+rb*Math.log(pr)+(g-bb-rb)*Math.log(1-pb-pr);});
+ const dRaw=cleanNum($("j_d").value),dd=dRaw===null?null:+dRaw,useG=dd!==null&&dd>0&&!!t.grape;
+ if(dd!==null&&bb+rb+dd>g){$("j_msg").textContent="ビッグ・レギュラー・ぶどうの合計が総ゲーム数を超えています。";return;}
+ /* 1ゲームごとに ビッグ・レギュラー・(ぶどう)・それ以外 のどれかが出る、として各設定の見込みを比べる */
+ const ll=t.big.map((B,i)=>{const pb=1/B,pr=1/t.reg[i],pg=useG?1/t.grape[i]:0,d=useG?dd:0;return bb*Math.log(pb)+rb*Math.log(pr)+(useG?d*Math.log(pg):0)+(g-bb-rb-d)*Math.log(1-pb-pr-pg);});
  const mx=Math.max(...ll),w=ll.map(v=>Math.exp(v-mx)),sw=w.reduce((a,b)=>a+b,0),pp=w.map(v=>v/sw);
- const best=pp.indexOf(Math.max(...pp)),hi=pp[3]+pp[4]+pp[5];
+ const best=pp.indexOf(Math.max(...pp)),hi=pp[3]+pp[4]+pp[5];window.__jp=pp;
  const c=el("div","rCard");
- const h=el("div","rHead");h.append(el("b",null,"🎰 "+t.name));h.append(document.createTextNode(`${g}ゲーム　ビッグ${bb}回(${ratio(bb,g)})　レギュラー${rb}回(${ratio(rb,g)})　合算${ratio(bb+rb,g)}`));c.append(h);
+ const h=el("div","rHead");h.append(el("b",null,"🎰 "+t.name));h.append(document.createTextNode(`${g}ゲーム　ビッグ${bb}回(${ratio(bb,g)})　レギュラー${rb}回(${ratio(rb,g)})　合算${ratio(bb+rb,g)}`+(useG?`　ぶどう${dd}回(1/${(g/dd).toFixed(2)})`:"")));c.append(h);
  const big1=el("div","rBig");big1.append(el("span",null,"いちばん近い設定"),el("b",null,"設定"+(best+1)),el("small",null,"設定4〜6の見込み "+Math.round(hi*100)+"%"));c.append(big1);
  const bars=el("div","jBars");
  pp.forEach((p,i)=>{const d=el("div","jBar"+(i===best?" top":""));const tr=el("div","tr"),bi=el("i");bi.style.width=(p*100).toFixed(1)+"%";tr.append(bi);
@@ -1523,7 +1530,8 @@ $("j_go").onclick=()=>{
  else if(hi<=0.3){say="設定1〜3寄りの数字です。この数字だけで決めつけはできませんが、深追いには注意です。";cls="bad";}
  else say="高い設定とも低い設定とも言い切れない数字です。もう少しゲーム数がほしいところです。";
  c.append(el("p","rSay "+cls,say));
- c.append(el("p","rNote","ビッグ・レギュラーの回数だけから出した目安です。ぶどう確率や単独レギュラーは入っていません。お店が設定をどう入れているかは分からないので、6つの設定を同じ重さで比べています。"));
+ const gn=useG?`ぶどうも入れて判定しています(ぶどうの表は${t.gsrc}。メーカーの公表値ではないので目安です)。`:(dd>0&&!t.grape?"この機種はぶどうの確率表がそろっていないので、ぶどうは使っていません。":"ぶどうを数えて入れると、判定が締まります。");
+ c.append(el("p","rNote",gn+"単独レギュラーは入っていません。お店が設定をどう入れているかは分からないので、6つの設定を同じ重さで比べています。"));
  box.append(c);box.scrollIntoView({behavior:"smooth",block:"start"});
 };
 /* ===== 波を読む(MACD) =====
@@ -1581,7 +1589,6 @@ function nJudge(){
   const bw=Math.max(2,(W-2*pad)/v.length*.6);h.forEach((val,i)=>{g.fillStyle=val>=0?"#5dffa0aa":"#ff6a7aaa";g.fillRect(x(i)-bw/2,Math.min(b0,yb(val)),bw,Math.abs(yb(val)-b0));});
   [[m,"#3ae0ff"],[sig,"#ff3bd6"]].forEach(([a,col])=>{g.strokeStyle=col;g.lineWidth=2;g.beginPath();a.forEach((val,i)=>i?g.lineTo(x(i),yb(val)):g.moveTo(x(i),yb(val)));g.stroke();});
   g.fillStyle="#ffe36c";g.beginPath();g.arc(x(L),y(v[L]),5,0,7);g.fill();};
- window.__nami={m:m[L],sig:sig[L],h:hL,hp:hP};
  const ro=new ResizeObserver(draw);ro.observe(fig);
  box.scrollIntoView({behavior:"smooth",block:"start"});
 }
