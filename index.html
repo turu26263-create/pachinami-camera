@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name="robots" content="noindex,nofollow"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>パチ波カメラ</title>
+<meta name="claude:search" content="パチンコとスロットのデータ表示機を撮って、回転数や当たり回数を読み取り、確率や出玉率を出して記録するアプリ。ネオン看板のトップ画面に、動くパチンコ台とスロット台と稲妻がある。朝一モード、収支、ランキング、お気に入り台、メモも入っている。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800;900&display=swap">
@@ -642,6 +643,25 @@ body.calm .kira,body.calm .sky,body.calm .zap,body.calm .boom{display:none}
 .rNote{margin:0;font-size:13.5px;line-height:1.6;color:#d8d0ff}
 .rBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .rBtns button{padding:14px 6px;border-radius:12px;border:2px solid #fff;color:#fff;cursor:pointer;font:900 16px "M PLUS Rounded 1c",system-ui;background:#3a1a55}
+.hJudge{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.hJudge .asaMini{margin-top:0;font-size:clamp(14px,4.2vw,18px);padding:14px 6px}
+.hResBtn{padding:14px 6px;border-radius:12px;border:2px solid #fff;color:#fff;cursor:pointer;font:900 clamp(14px,4.2vw,18px) "M PLUS Rounded 1c",system-ui;background:linear-gradient(180deg,#3aa0ff,#0050e0);box-shadow:0 0 16px #1a7aff}
+.jSel{width:100%;padding:11px 10px;border-radius:10px;font-size:17px;background:var(--input);color:var(--fg);border:1px solid var(--itemline)}
+.jTbl{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:center;font-size:15px;font-weight:bold;color:var(--sub)}
+.jTbl input{width:100%;padding:9px;border-radius:9px;font-size:17px;background:var(--input);color:#fff;border:1px solid var(--itemline)}
+.jBars{display:grid;gap:7px}
+.jBar{display:grid;grid-template-columns:62px 1fr 64px;gap:8px;align-items:center;font:900 16px "M PLUS Rounded 1c",system-ui;color:#fff}
+.jBar .tr{height:22px;border-radius:99px;background:#ffffff14;overflow:hidden;border:1px solid #fff3}
+.jBar .tr i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3aa0ff,#c03aff)}
+.jBar.top .tr i{background:linear-gradient(90deg,#ffe36c,#ff3bd6)}
+.jBar b{text-align:right;font-variant-numeric:tabular-nums;color:#ffe36c}
+.hJudge{grid-template-columns:1fr 1fr 1fr!important}
+.hJudge .hSet{padding:14px 4px;border-radius:12px;border:2px solid #fff;color:#2a0a00;cursor:pointer;font:900 clamp(13px,3.9vw,17px) "M PLUS Rounded 1c",system-ui;background:linear-gradient(180deg,#fff3b0,#ffd23a 50%,#e0a000);box-shadow:0 0 16px #ffb30088}
+.hJudge{grid-template-columns:1fr 1fr!important}
+.nFig{position:relative;height:300px;border-radius:12px;background:#02061a;border:1px solid #2a8cff66}
+.nFig canvas{position:absolute;inset:0;width:100%;height:100%}
+.nKey{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#cfe2ff;font-weight:800}
+.nKey i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
 .memoItem .small.see{background:linear-gradient(110deg,#008cd6,#6629da);margin-right:6px}
 </style>
 
@@ -661,6 +681,7 @@ body.calm .kira,body.calm .sky,body.calm .zap,body.calm .boom{display:none}
  </form>
  </div>
  <div class="oRes iRes" id="oRes" aria-live="polite"></div>
+ <div class="hJudge"><button type="button" class="hSet" data-go="judge">🎰 設定判定</button><button type="button" class="hSet" data-go="nami" style="background:linear-gradient(180deg,#b8ffd8,#2aff8a 50%,#0a9a4a)">📈 波を読む</button><button type="button" class="asaMini" id="hAsa">🌅 朝一判定</button><button type="button" class="hResBtn" id="hRes">📊 分析結果</button></div>
  <div hidden aria-hidden="true"><canvas id="pachiCv" width="200" height="230"></canvas><span id="pachiTop"></span><span id="sSign"></span>
   <div class="sReel" id="sr0"><div class="sStrip"></div></div><div class="sReel" id="sr1"><div class="sStrip"></div></div><div class="sReel" id="sr2"><div class="sStrip"></div></div>
   <i id="sb0"></i><i id="sb1"></i><i id="sb2"></i></div>
@@ -698,23 +719,7 @@ body.calm .kira,body.calm .sky,body.calm .zap,body.calm .boom{display:none}
 <button class="button aiBtn" id="aiStart" type="button" disabled>🔮 写真の数字を読み取る</button>
 <button class="small" id="aiStop" type="button" hidden>■ 止める</button>
 <p id="aiStatus">準備中です…</p>
-<div id="guide" class="guide" hidden>
-<h3>✨ 自動読み取りを使うには</h3>
-<p class="note">クロード(Claude)という人工知能に登録すると、このボタンが使えるようになります。登録は無料です。</p>
-<ul class="perks">
-<li>📸 写真を撮ってボタンを押すだけで、回転数や当たり回数が欄に入る</li>
-<li>✍️ 小さい数字を打ち込む手間と、打ち間違いが減る</li>
-<li>🔍 読めなかった所は空欄のまま。勝手な数字は入れない</li>
-<li>💴 <b>課金しなくても使えます。</b>有料プランに入る必要はありません(無料のままだと、1日に使える回数に上限があります)</li>
-</ul>
-<ol class="steps">
-<li>アップストアで「Claude」と調べて、クロードのアプリを入れる</li>
-<li>アプリを開いて、メールアドレスなどで無料登録する(有料プランの案内が出ても、入らずに閉じてかまいません)</li>
-<li>このページのリンクを、もう一度開き直す</li>
-<li>「写真の数字を読み取る」を押し、最初に出る確認で「許可」を押す</li>
-</ol>
-<p class="note">アプリを入れなくても、サファリで claude.ai に登録・ログインしてからこのリンクを開いても使えます。登録しなくても、撮影・手入力・記録はそのまま使えます。</p>
-</div>
+<div id="guide" hidden></div>
 <p class="note">データカウンターを正面から、数字がはっきり写るように撮ると読み取りやすいです。読めなかった所は空欄のままにします(当て推量では埋めません)。間違っていたら下の欄を押して直せます。</p>
 <p id="aiNote" hidden></p>
 
@@ -741,6 +746,7 @@ body.calm .kira,body.calm .sky,body.calm .zap,body.calm .boom{display:none}
 <section class="view" data-view="result" hidden>
  <div class="vHead"><button class="back" type="button" data-go="shoot">‹ 撮影</button><h2 class="vTitle">📊 分析結果</h2></div>
  <div id="resBox"></div>
+<button class="next" type="button" data-go="judge" id="rJudge" style="margin-top:12px">🎰 この数字で設定判定 ›</button>
  <div class="rBtns" style="margin-top:12px"><button type="button" id="rAgain">📷 もう1台撮る</button><button type="button" data-go="home">🏠 トップ</button></div>
  <button class="next" type="button" data-go="rec">過去の記録を見る ›</button>
 </section>
@@ -869,6 +875,51 @@ body.calm .kira,body.calm .sky,body.calm .zap,body.calm .boom{display:none}
   <p class="note">「止める」にすると、リールや玉や稲妻の動きが止まります。</p>
  </section>
  <p class="note">設定・記録・メモはこの端末のブラウザ内に残ります。</p>
+ </main>
+</section>
+
+<section class="view" data-view="judge" hidden>
+ <div class="vHead"><button class="back" type="button" data-go="home">‹ トップ</button><h2 class="vTitle">🎰 設定判定</h2></div>
+ <main>
+ <section class="panel">
+  <h2>機種と数字</h2>
+  <div class="field wide"><label for="j_kind">機種</label>
+   <select id="j_kind" class="jSel"><option value="myj5">マイジャグラーV</option><option value="imex">アイムジャグラーEX・ネオアイムジャグラーEX</option><option value="own">そのほか(確率表を自分で入れる)</option></select></div>
+  <div class="fields">
+   <div class="field wide"><label for="j_g">総ゲーム数</label><input id="j_g" type="text" inputmode="numeric" placeholder="例 4000"></div>
+   <div class="field"><label for="j_b">ビッグ回数</label><input id="j_b" type="text" inputmode="numeric"></div>
+   <div class="field"><label for="j_r">レギュラー回数</label><input id="j_r" type="text" inputmode="numeric"></div>
+  </div>
+  <div id="j_own" hidden>
+   <p class="note">機種の設定ごとの確率を「1/◯」の◯で入れてください。</p>
+   <div class="jTbl" id="j_tbl"></div>
+  </div>
+  <div class="row"><button class="button" id="j_pull" type="button" style="font-size:16px">📋 最後の記録から入れる</button></div>
+  <button class="button aiBtn" id="j_go" type="button">⚡ 設定を判定する ⚡</button>
+  <p id="j_msg" class="note" style="color:var(--gold);font-weight:bold"></p>
+ </section>
+ <div id="j_res"></div>
+ </main>
+</section>
+
+<section class="view" data-view="nami" hidden>
+ <div class="vHead"><button class="back" type="button" data-go="home">‹ トップ</button><h2 class="vTitle">📈 波を読む</h2></div>
+ <main>
+ <section class="panel">
+  <h2>スランプグラフ</h2>
+  <p class="note">台のスランプグラフ(差枚の線)を撮ると、線を読んで波の向きを判定します。</p>
+  <label class="button" for="n_snap">📷 グラフを撮る</label>
+  <input id="n_snap" type="file" accept="image/*" capture="environment" hidden>
+  <label class="button" for="n_file">📁 グラフの写真を選ぶ</label>
+  <input id="n_file" type="file" accept="image/*" hidden>
+  <div id="n_box" hidden><img id="n_img" alt="スランプグラフの写真" style="width:100%;border-radius:10px"></div>
+  <button class="button aiBtn" id="n_ai" type="button" disabled>🔮 グラフの線を読む</button>
+  <p id="n_st" class="note" style="color:var(--gold);font-weight:bold"></p>
+  <div class="field wide"><label for="n_pts">差枚の流れ(左から順に、点で区切る)</label>
+   <textarea id="n_pts" placeholder="例 0, -150, -320, -100, 250, 600, 480, 900"></textarea></div>
+  <button class="button" id="n_go" type="button">⚡ 波を判定する ⚡</button>
+ </section>
+ <div id="n_res"></div>
  </main>
 </section>
 
@@ -1350,6 +1401,7 @@ function showView(v){
  if(v==="rec")renderRecs();
  if(v==="result")showReport(resIdx);
  if(v==="shoot")setMode(curMode);
+ if(v==="judge")jOpen();
  window.scrollTo(0,0);
 }
 function go(v,mode){
@@ -1419,6 +1471,123 @@ function showReport(i){
  }
  box.append(c);
 }
+/* ===== 設定判定(試作) =====
+   確率表は攻略サイトの公表値(パチセブン・1geki・DMMぱちタウンで一致) */
+const JT={
+ myj5:{name:"マイジャグラーV",big:[273.1,270.8,266.4,254.0,240.1,229.1],reg:[409.6,385.5,336.1,290.0,268.6,229.1]},
+ imex:{name:"アイムジャグラーEX",big:[273.1,269.7,269.7,259.0,259.0,255.0],reg:[439.8,399.6,331.0,315.1,255.0,255.0]}
+};
+const JOKEY="pachinami-judge-own";
+(function(){const box=$("j_tbl"),own=lsGet(JOKEY,"{}");box.append(mk("span",null,"設定"),mk("span",null,"ビッグ 1/"),mk("span",null,"レギュラー 1/"));
+ for(let i=0;i<6;i++){box.append(mk("span",null,"設定"+(i+1)));["b","r"].forEach(k=>{const n=document.createElement("input");n.id="jo_"+k+i;n.inputMode="decimal";n.value=(own[k]&&own[k][i])||"";box.append(n);});}})();
+$("j_kind").onchange=()=>{$("j_own").hidden=$("j_kind").value!=="own";$("j_res").innerHTML="";};
+function jPull(){
+ const l=lsGet(RKEY,"[]");const r=l[resIdx]&&l[resIdx].mode!=="pachi"?l[resIdx]:l.find(x=>x.mode!=="pachi");
+ if(!r){$("j_msg").textContent="スロットの記録がまだありません。数字を手で入れてください。";return false;}
+ $("j_g").value=r.total||"";$("j_b").value=r.big||"";$("j_r").value=r.reg||"";
+ const m=(r.model||"").replace(/\s/g,"");
+ if(/マイジャグ/.test(m))$("j_kind").value="myj5";else if(/アイム/.test(m))$("j_kind").value="imex";
+ $("j_own").hidden=$("j_kind").value!=="own";
+ $("j_msg").textContent="記録("+(r.model||"機種名なし")+")の数字を入れました。";return true;
+}
+let jFrom=false;
+function jOpen(){if(jFrom){jFrom=false;jPull();}}
+$("j_pull").onclick=jPull;
+$("rJudge").onclick=e=>{jFrom=true;};
+function jTable(){
+ const k=$("j_kind").value;if(k!=="own")return JT[k];
+ const b=[],r=[];for(let i=0;i<6;i++){b.push(parseFloat(zen($("jo_b"+i).value)));r.push(parseFloat(zen($("jo_r"+i).value)));}
+ if(b.some(v=>!(v>1))||r.some(v=>!(v>1)))return null;
+ lsSet(JOKEY,{b,r});return {name:"自分で入れた確率表",big:b,reg:r};
+}
+$("j_go").onclick=()=>{
+ const box=$("j_res");box.innerHTML="";$("j_msg").textContent="";
+ const g=+cleanNum($("j_g").value),bb=+cleanNum($("j_b").value),rb=+cleanNum($("j_r").value);
+ if(!(g>0)||cleanNum($("j_b").value)===null||cleanNum($("j_r").value)===null){$("j_msg").textContent="総ゲーム数・ビッグ・レギュラーを数字で入れてください(0回なら0)。";return;}
+ if(bb+rb>g){$("j_msg").textContent="ビッグとレギュラーの合計が総ゲーム数を超えています。";return;}
+ const t=jTable();if(!t){$("j_msg").textContent="確率表の12か所を全部、1より大きい数で入れてください。";return;}
+ /* 各設定でこの数字が出る見込み(1ゲームごとにビッグ・レギュラー・はずれの3通り)。設定の入り方は6つとも同じとして比べる */
+ const ll=t.big.map((B,i)=>{const pb=1/B,pr=1/t.reg[i];return bb*Math.log(pb)+rb*Math.log(pr)+(g-bb-rb)*Math.log(1-pb-pr);});
+ const mx=Math.max(...ll),w=ll.map(v=>Math.exp(v-mx)),sw=w.reduce((a,b)=>a+b,0),pp=w.map(v=>v/sw);
+ const best=pp.indexOf(Math.max(...pp)),hi=pp[3]+pp[4]+pp[5];
+ const c=el("div","rCard");
+ const h=el("div","rHead");h.append(el("b",null,"🎰 "+t.name));h.append(document.createTextNode(`${g}ゲーム　ビッグ${bb}回(${ratio(bb,g)})　レギュラー${rb}回(${ratio(rb,g)})　合算${ratio(bb+rb,g)}`));c.append(h);
+ const big1=el("div","rBig");big1.append(el("span",null,"いちばん近い設定"),el("b",null,"設定"+(best+1)),el("small",null,"設定4〜6の見込み "+Math.round(hi*100)+"%"));c.append(big1);
+ const bars=el("div","jBars");
+ pp.forEach((p,i)=>{const d=el("div","jBar"+(i===best?" top":""));const tr=el("div","tr"),bi=el("i");bi.style.width=(p*100).toFixed(1)+"%";tr.append(bi);
+  d.append(el("span",null,"設定"+(i+1)),tr,el("b",null,(p<0.005?"1%未満":Math.round(p*100)+"%")));bars.append(d);});
+ c.append(bars);
+ let say,cls="";
+ if(g<1500){say="まだゲーム数が少なすぎて、ほとんど当てになりません。2000〜3000ゲームを超えてから見てください。";cls="bad";}
+ else if(hi>=0.7){say="設定4〜6の数字が出ています。ゲーム数が増えても崩れないか、続けて見てください。";cls="good";}
+ else if(hi<=0.3){say="設定1〜3寄りの数字です。この数字だけで決めつけはできませんが、深追いには注意です。";cls="bad";}
+ else say="高い設定とも低い設定とも言い切れない数字です。もう少しゲーム数がほしいところです。";
+ c.append(el("p","rSay "+cls,say));
+ c.append(el("p","rNote","ビッグ・レギュラーの回数だけから出した目安です。ぶどう確率や単独レギュラーは入っていません。お店が設定をどう入れているかは分からないので、6つの設定を同じ重さで比べています。"));
+ box.append(c);box.scrollIntoView({behavior:"smooth",block:"start"});
+};
+/* ===== 波を読む(MACD) =====
+   スランプグラフの差枚の流れに、相場で使うMACD(早い平均と遅い平均の差)をかける。
+   点が少ないので、期間は点の数に合わせて縮める(40点以上なら12・26・9) */
+let nBlob=null;
+function nPick(inp){const f=inp.files&&inp.files[0];if(!f)return;nBlob=f;$("n_img").src=URL.createObjectURL(f);$("n_box").hidden=false;inp.value="";
+ $("n_ai").disabled=!(aiReady&&sample);$("n_st").textContent=aiReady?"「グラフの線を読む」を押してください。":"この開き方では線の自動読み取りは使えません。差枚の流れを手で入れてください。";}
+$("n_snap").onchange=e=>nPick(e.target);$("n_file").onchange=e=>nPick(e.target);
+const N_PROMPT=GK.RULES+`
+添付の写真は、パチスロ・パチンコのデータカウンターのスランプグラフ(差枚・差玉の推移の折れ線)です。
+線を左端(0ゲーム)から右端(今)まで、横方向に等間隔で40点とり、各点の差枚を縦軸の目盛りから読み取ってください。
+目盛りの数字が写っていなければ、読める範囲で null にせず相対的な値でもよいが、その場合 note に「目盛りなし」と書く。線が写っていない区間は null。
+games: 横軸の右端の総ゲーム数が写っていればその数、無ければ null。
+返答は次の形のJSONだけ: {"points":[],"games":null,"sure":[],"guess":[],"note":"","retake":""}`;
+$("n_ai").onclick=async()=>{
+ if(!sample||!nBlob)return;const b=$("n_ai");b.disabled=true;$("n_st").textContent="線を読んでいます…(数十秒かかることがあります)";
+ try{const pp=await GK.prep(nBlob);const r=await sample.json(N_PROMPT,{images:[pp.blob],modelTier:"default",cache:false});
+  const pts=(r&&Array.isArray(r.points)?r.points:[]).map(v=>v==null?null:+cleanNum(v)).filter(v=>v!==null&&isFinite(v));
+  if(pts.length<15){$("n_st").textContent="線をうまく読めませんでした。正面から撮り直すか、手で入れてください。";return;}
+  $("n_pts").value=pts.join(", ");
+  $("n_st").textContent=pts.length+"点読みました"+(r.note?"(メモ: "+String(r.note).trim()+")":"")+"。写真の線と見比べて、違えば直してください。";
+  nJudge();
+ }catch(e){$("n_st").textContent=errText(e&&e.code);}finally{b.disabled=!(aiReady&&nBlob);}
+};
+function ema(a,n){const k=2/(n+1),o=[a[0]];for(let i=1;i<a.length;i++)o.push(a[i]*k+o[i-1]*(1-k));return o;}
+function nJudge(){
+ const box=$("n_res");box.innerHTML="";
+ const v=$("n_pts").value.split(/[,、\s]+/).map(x=>cleanNum(x)).filter(x=>x!==null).map(Number);
+ if(v.length<15){$("n_st").textContent="差枚の点が15個以上いります(今 "+v.length+"個)。";return;}
+ const [f,sl,sg]=v.length>=40?[12,26,9]:v.length>=25?[8,17,6]:[5,10,4];
+ const ef=ema(v,f),es=ema(v,sl),m=ef.map((x,i)=>x-es[i]),sig=ema(m,sg),h=m.map((x,i)=>x-sig[i]);
+ const L=v.length-1,mL=m[L],hL=h[L],hP=h[L-1],cross=Math.sign(h[L])!==Math.sign(h[L-2]);
+ let big,say,cls="";const str=Math.abs(hL)>Math.abs(hP);
+ if(mL>0&&hL>0){big="上げの波";say="差枚が上向きの波に乗っています。"+(str?"勢いも強まっています。":"勢いは少し落ちはじめています。");cls="good";}
+ else if(mL>0){big="上げ一服";say="上げの波の中ですが、勢いが落ちてきています。天井で吐き出す前ぶれのことがあります。";}
+ else if(hL>0){big="下げ止まり";say="下げの波の中ですが、勢いは戻りはじめています。反転の芽です。";}
+ else{big="下げの波";say="差枚が下向きの波の中です。"+(str?"下げの勢いも強まっています。":"下げの勢いは弱まってきています。");cls="bad";}
+ if(cross)say+=hL>0?"\nついさっき、波が上向きに切り替わりました。":"\nついさっき、波が下向きに切り替わりました。";
+ const c=el("div","rCard");
+ const hd=el("div","rHead");hd.append(el("b",null,"📈 波の判定"),document.createTextNode(`点の数 ${v.length}　今の差枚 ${(v[L]>0?"+":"")+v[L]}枚　最高 ${Math.max(...v)}枚　最低 ${Math.min(...v)}枚`));c.append(hd);
+ const bg=el("div","rBig");bg.append(el("span",null,"いまの波"),el("b",null,big),el("small",null,`勢い ${hL>=0?"上向き":"下向き"}${Math.abs(hL)>Math.abs(hP)?"・強まり中":"・弱まり中"}`));c.append(bg);
+ const fig=el("div","nFig"),cv=document.createElement("canvas");fig.append(cv);c.append(fig);
+ const key=el("div","nKey");[["#ffe36c","差枚の線"],["#3ae0ff","MACD(早い平均−遅い平均)"],["#ff3bd6","合図の線"],["#5dffa0","勢い(上向き)"],["#ff6a7a","勢い(下向き)"]].forEach(([col,t])=>{const s=el("span",null,t);const i=el("i");i.style.background=col;s.prepend(i);key.append(s);});c.append(key);
+ const p=el("p","rSay "+cls,say);p.style.whiteSpace="pre-line";c.append(p);
+ c.append(el("p","rNote",`MACDは相場で使う波の道具で、差枚の早い平均(${f}点)と遅い平均(${sl}点)の差です。合図の線(${sg}点)を上に抜けると上向き、下に抜けると下向きの合図。スロットの抽選は1ゲームごとに独立しているので、これは「今日の台がどう動いてきたか」の振り返りで、この先を約束するものではありません。`));
+ box.append(c);
+ const draw=()=>{const W=fig.clientWidth,H=fig.clientHeight,dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext("2d");g.scale(dpr,dpr);g.clearRect(0,0,W,H);
+  const pad=8,top=H*.58,x=i=>pad+i*(W-2*pad)/L;
+  const mn=Math.min(...v,0),mx=Math.max(...v,0),y=val=>pad+(mx-val)/((mx-mn)||1)*(top-pad*2);
+  g.strokeStyle="#ffffff30";g.setLineDash([4,4]);g.beginPath();g.moveTo(pad,y(0));g.lineTo(W-pad,y(0));g.stroke();g.setLineDash([]);
+  g.strokeStyle="#ffe36c";g.lineWidth=2.5;g.beginPath();v.forEach((val,i)=>i?g.lineTo(x(i),y(val)):g.moveTo(x(i),y(val)));g.stroke();
+  const am=Math.max(...m.map(Math.abs),...sig.map(Math.abs),...h.map(Math.abs))||1,b0=top+(H-top)/2,yb=val=>b0-val/am*((H-top)/2-pad);
+  g.strokeStyle="#ffffff30";g.beginPath();g.moveTo(pad,b0);g.lineTo(W-pad,b0);g.stroke();
+  const bw=Math.max(2,(W-2*pad)/v.length*.6);h.forEach((val,i)=>{g.fillStyle=val>=0?"#5dffa0aa":"#ff6a7aaa";g.fillRect(x(i)-bw/2,Math.min(b0,yb(val)),bw,Math.abs(yb(val)-b0));});
+  [[m,"#3ae0ff"],[sig,"#ff3bd6"]].forEach(([a,col])=>{g.strokeStyle=col;g.lineWidth=2;g.beginPath();a.forEach((val,i)=>i?g.lineTo(x(i),yb(val)):g.moveTo(x(i),yb(val)));g.stroke();});
+  g.fillStyle="#ffe36c";g.beginPath();g.arc(x(L),y(v[L]),5,0,7);g.fill();};
+ window.__nami={m:m[L],sig:sig[L],h:hL,hp:hP};
+ const ro=new ResizeObserver(draw);ro.observe(fig);
+ box.scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("n_go").onclick=nJudge;
+$("hAsa").onclick=()=>$("asaOpen").click();
+$("hRes").onclick=()=>{resIdx=0;go("result");};
 $("rAgain").onclick=()=>{$("clearForm").click();go("shoot",curMode);};
 
 /* ===== 斜めスロット ===== */
